@@ -10,26 +10,27 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer
 import org.springframework.kafka.listener.DefaultAfterRollbackProcessor
 import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries
 
+// @Component
 @Profile(TX_PROFILE_NAME)
-//@Component
 class ListenerContainerFactoryBeanPostProcessor(
-    private val kafkaTemplate: KafkaTemplate<Any, Any>
+    private val kafkaTemplate: KafkaTemplate<Any, Any>,
 ) : BeanPostProcessor {
     override fun postProcessAfterInitialization(
         bean: Any,
-        beanName: String
-    ): Any = bean.also { currentBean ->
-        if (currentBean is ConcurrentKafkaListenerContainerFactory<*, *>) {
-            currentBean.setAfterRollbackProcessor(
-                DefaultAfterRollbackProcessor(
-                    DeadLetterPublishingRecoverer(kafkaTemplate),
-                    ExponentialBackOffWithMaxRetries(MAX_SEND_COUNT - 1).apply {
-                        initialInterval = 100L // ms
-                        maxInterval = 2_000L // ms
-                        multiplier = 1.4
-                    }
+        beanName: String,
+    ): Any =
+        bean.also { currentBean ->
+            if (currentBean is ConcurrentKafkaListenerContainerFactory<*, *>) {
+                currentBean.setAfterRollbackProcessor(
+                    DefaultAfterRollbackProcessor(
+                        DeadLetterPublishingRecoverer(kafkaTemplate),
+                        ExponentialBackOffWithMaxRetries(MAX_SEND_COUNT - 1).apply {
+                            initialInterval = 100L // ms
+                            maxInterval = 2_000L // ms
+                            multiplier = 1.4
+                        },
+                    ),
                 )
-            )
+            }
         }
-    }
 }

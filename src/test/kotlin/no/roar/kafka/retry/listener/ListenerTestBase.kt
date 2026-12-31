@@ -17,10 +17,8 @@ import org.springframework.test.annotation.DirtiesContext
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
-
 @DirtiesContext
 abstract class ListenerTestBase : StringSpec() {
-
     @Autowired
     lateinit var applicationContext: ApplicationContext
 
@@ -46,9 +44,11 @@ abstract class ListenerTestBase : StringSpec() {
         "given valid message and 2 exceptions when processing message then expect call to handleReply" {
             every {
                 mockConsumerService.handleMessage(any())
-            } throwsMany (List(MAX_SEND_COUNT - 1) {
-                RuntimeException("Some error")
-            }) andThen Unit
+            } throwsMany (
+                List(MAX_SEND_COUNT - 1) {
+                    RuntimeException("Some error")
+                }
+            ) andThen Unit
 
             publishFooMessage()
 
@@ -62,9 +62,11 @@ abstract class ListenerTestBase : StringSpec() {
         "given valid message and 3 exceptions thrown when processing message then expect call to handleDltMessage" {
             every {
                 mockConsumerService.handleMessage(any())
-            } throwsMany (List(MAX_SEND_COUNT) {
-                RuntimeException("Some error")
-            })
+            } throwsMany (
+                List(MAX_SEND_COUNT) {
+                    RuntimeException("Some error")
+                }
+            )
 
             publishFooMessage()
 
@@ -77,10 +79,11 @@ abstract class ListenerTestBase : StringSpec() {
     }
 
     private fun publishFooMessage() {
-        if (applicationContext.environment.activeProfiles.contains(TX_PROFILE_NAME))
+        if (applicationContext.environment.activeProfiles.contains(TX_PROFILE_NAME)) {
             kafkaTemplate.executeInTransaction { it.send(FOO_TOPIC, MESSAGE_KEY_IN_TEST, fooInTest) }
-        else
+        } else {
             kafkaTemplate.send(FOO_TOPIC, MESSAGE_KEY_IN_TEST, fooInTest)
+        }
     }
 
     companion object {

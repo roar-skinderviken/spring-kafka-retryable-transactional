@@ -16,18 +16,16 @@ import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries
 import org.springframework.kafka.transaction.KafkaTransactionManager
 import org.springframework.transaction.annotation.EnableTransactionManagement
 
-
 @Profile(TX_PROFILE_NAME)
 @EnableKafka
 @EnableTransactionManagement
 @Configuration(proxyBeanMethods = false)
 class ListenerContainerFactoryConfig {
-
     @Bean
     fun kafkaListenerContainerFactory(
         kafkaTemplate: KafkaTemplate<Any, Any>,
         consumerFactory: ConsumerFactory<Any, Any>,
-        kafkaTransactionManager: KafkaTransactionManager<Any, Any>
+        kafkaTransactionManager: KafkaTransactionManager<Any, Any>,
     ): ConcurrentKafkaListenerContainerFactory<Any, Any> =
         ConcurrentKafkaListenerContainerFactory<Any, Any>().apply {
             setConsumerFactory(consumerFactory)
@@ -43,8 +41,8 @@ class ListenerContainerFactoryConfig {
                         initialInterval = 100L // ms
                         maxInterval = 2_000L // ms
                         multiplier = 1.4
-                    }
-                )
+                    },
+                ),
             )
         }
 }

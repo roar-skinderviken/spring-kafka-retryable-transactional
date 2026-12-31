@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service
 
 @Service
 class ConsumerService {
-
     fun handleMessage(payload: String) = log.info("handleMessage received: {}", payload)
 
     fun handleReply(payload: String) = log.info("handleReply received: {}", payload)

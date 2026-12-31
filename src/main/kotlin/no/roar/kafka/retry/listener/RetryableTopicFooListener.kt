@@ -1,6 +1,10 @@
 package no.roar.kafka.retry.listener
 
-import no.roar.kafka.retry.*
+import no.roar.kafka.retry.BAR_TOPIC
+import no.roar.kafka.retry.FOO_TOPIC
+import no.roar.kafka.retry.MAX_SEND_COUNT
+import no.roar.kafka.retry.TX_PROFILE_NAME
+import no.roar.kafka.retry.loggerFor
 import no.roar.kafka.retry.model.Bar
 import no.roar.kafka.retry.model.Foo
 import no.roar.kafka.retry.service.ConsumerService
@@ -14,11 +18,10 @@ import org.springframework.messaging.handler.annotation.Header
 import org.springframework.messaging.handler.annotation.SendTo
 import org.springframework.stereotype.Component
 
-
 @Profile("!$TX_PROFILE_NAME")
 @Component
 class RetryableTopicFooListener(
-    private val consumerService: ConsumerService
+    private val consumerService: ConsumerService,
 ) {
     @RetryableTopic(
         attempts = MAX_SEND_COUNT.toString(), // 3 is default
@@ -26,12 +29,12 @@ class RetryableTopicFooListener(
     )
     @KafkaListener(
         id = "fooListener",
-        topics = [FOO_TOPIC]
+        topics = [FOO_TOPIC],
     )
     @SendTo(BAR_TOPIC)
     fun listenForFoo(
         payload: Foo,
-        @Header(KafkaHeaders.RECEIVED_KEY) key: Int
+        @Header(KafkaHeaders.RECEIVED_KEY) key: Int,
     ): Bar {
         log.info("listenForFoo received: {} with key: {}", payload, key)
         consumerService.handleMessage(payload.firstName)
@@ -44,7 +47,7 @@ class RetryableTopicFooListener(
     )
     fun listenForReply(
         payload: Bar,
-        @Header(KafkaHeaders.RECEIVED_KEY) key: Int
+        @Header(KafkaHeaders.RECEIVED_KEY) key: Int,
     ) {
         log.info("listenForReply received: {} with key: {}", payload, key)
         consumerService.handleReply(payload.firstName)
@@ -54,7 +57,7 @@ class RetryableTopicFooListener(
     @DltHandler
     fun handleDltMyMessage(
         message: Foo,
-        @Header(KafkaHeaders.RECEIVED_TOPIC) topic: String
+        @Header(KafkaHeaders.RECEIVED_TOPIC) topic: String,
     ) {
         log.info("Event on dlt topic={}, payload={}", topic, message)
         consumerService.handleDltMessage(message.firstName)
@@ -64,4 +67,3 @@ class RetryableTopicFooListener(
         private val log = loggerFor<RetryableTopicFooListener>()
     }
 }
-

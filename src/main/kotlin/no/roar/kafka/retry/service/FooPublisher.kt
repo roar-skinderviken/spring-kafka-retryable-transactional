@@ -7,14 +7,17 @@ import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-
 @Service
 class FooPublisher(
-    private val kafkaTemplate: KafkaTemplate<Int, Foo>
+    private val kafkaTemplate: KafkaTemplate<Int, Foo>,
 ) {
     @Transactional
-    fun publishFoo(key: Int, message: Foo) {
-        kafkaTemplate.send(FOO_TOPIC, key, message)
+    fun publishFoo(
+        key: Int,
+        message: Foo,
+    ) {
+        kafkaTemplate
+            .send(FOO_TOPIC, key, message)
             .whenComplete { sendResult, throwable ->
                 if (throwable != null) {
                     log.warn("Send failed", throwable)
@@ -22,7 +25,7 @@ class FooPublisher(
                     log.info(
                         "Send succeeded: {} at offset {}",
                         sendResult.recordMetadata.topic(),
-                        sendResult.recordMetadata.offset()
+                        sendResult.recordMetadata.offset(),
                     )
                 }
             }

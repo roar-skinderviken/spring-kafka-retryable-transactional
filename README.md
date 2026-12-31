@@ -29,7 +29,7 @@ An alternative approach using `BeanPostProcessor` is in
 [ListenerTestBase](src/test/kotlin/no/roar/kafka/retry/listener/ListenerTestBase.kt)
 
 # Prerequisites
-Java 21+
+Java 25
 Docker (for running test container tests)
 
 # Running Test

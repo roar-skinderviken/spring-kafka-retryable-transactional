@@ -16,6 +16,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter")
     implementation("org.springframework.boot:spring-boot-kafka")
     runtimeOnly(libs.jackson.module.kotlin)
+    compileOnly(libs.jetbrains.annotations)
 
     // test
     testImplementation(libs.kotest.runner.junit5)
@@ -34,7 +35,7 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
     compilerOptions {
         freeCompilerArgs.add("-Xjsr305=strict")
     }
