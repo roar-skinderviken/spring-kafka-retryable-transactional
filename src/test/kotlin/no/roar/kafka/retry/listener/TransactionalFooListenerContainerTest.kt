@@ -9,9 +9,7 @@ import org.testcontainers.kafka.ConfluentKafkaContainer
 @ActiveProfiles(TX_PROFILE_NAME)
 @SpringBootTest
 class TransactionalFooListenerContainerTest : ListenerTestBase() {
-
     companion object {
-
         @Suppress("unused")
         @ServiceConnection
         val kafka = ConfluentKafkaContainer("confluentinc/cp-kafka:7.8.0")

@@ -5,4 +5,4 @@ import org.springframework.kafka.test.context.EmbeddedKafka
 
 @SpringBootTest
 @EmbeddedKafka
-class RetryableTopicFooListenerIntegrationTest: ListenerTestBase()
+class RetryableTopicFooListenerIntegrationTest : ListenerTestBase()
